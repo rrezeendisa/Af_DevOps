@@ -87,6 +87,30 @@ describe('catálogo', () => {
   })
 })
 
+describe('filtro de categoria pelo endereço', () => {
+  const abrir = (caminho: string) =>
+    renderizarAutenticado('COLABORADOR_INDIVIDUAL', caminho, { 'GET /api/cursos': () => json(CURSOS) })
+  const cartoes = async () => within(await screen.findByRole('list', { name: 'Cursos' })).getAllByRole('listitem')
+  const seletor = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Categoria' })
+
+  it('chega filtrado, ignorando acentos e maiúsculas, e volta a mostrar tudo', async () => {
+    const categoria = CURSOS[0]!.categoria
+    const esperados = CURSOS.filter((curso) => curso.categoria === categoria).length
+    const { usuario } = abrir(`/cursos?categoria=${encodeURIComponent(categoria.toUpperCase())}`)
+    expect(await cartoes()).toHaveLength(esperados)
+    expect(seletor().value).toBe(categoria)
+
+    await usuario.selectOptions(seletor(), '')
+    expect(await cartoes()).toHaveLength(CURSOS.length)
+  })
+
+  it('categoria desconhecida mostra todos os cursos', async () => {
+    abrir('/cursos?categoria=Inexistente')
+    expect(await cartoes()).toHaveLength(CURSOS.length)
+    expect(seletor().value).toBe('')
+  })
+})
+
 describe('cadastro (ADMIN)', () => {
   async function abrirFormulario(rotas: Parameters<typeof renderizarAutenticado>[2]) {
     const app = renderizarAutenticado('ADMIN', '/cursos', rotas)

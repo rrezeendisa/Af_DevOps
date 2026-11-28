@@ -13,8 +13,8 @@ const AREAS: readonly Area[] = [
 ]
 
 /**
- * As três áreas, com as fotografias da landing. Não faz buscas: a ação leva ao catálogo completo,
- * que não filtra por área pelo endereço.
+ * As três áreas, com as fotografias da landing. Não faz buscas: a ação leva ao catálogo já filtrado
+ * pela categoria, informada no endereço.
  */
 export function AreasDeCompetencia() {
   return (
@@ -35,7 +35,7 @@ export function AreasDeCompetencia() {
               <div className="grid min-w-0 flex-1 gap-1">
                 <h3 className="font-heading text-xl font-semibold">{nome}</h3>
                 <Link
-                  to="/cursos"
+                  to={`/cursos?${new URLSearchParams({ categoria: nome })}`}
                   aria-label={`Explorar cursos: ${nome}`}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-detail outline-none after:absolute after:inset-0 hover:underline"
                 >

@@ -329,7 +329,8 @@ Em `forced-colors`, o gradiente é removido. As fichas `.vidro` têm opacidade d
   - **Cabeçalho:** trilha (“Minha área” ou “Administração” / página) e tema.
   - **Início:** `Banner` (`.banner-colaborador`, `.banner-admin`), áreas com as fotografias da landing,
     cartões de orientador e privacidade (conta individual), indicadores, treinamentos e ações rápidas
-    (ADMIN). Atalhos só navegam; erro de consulta nunca vira zero.
+    (ADMIN). Atalhos só navegam; erro de consulta nunca vira zero. Cada área abre o catálogo filtrado
+    pela categoria.
 - **Orientador:** coluna central de até 768 px. Sem conversa, mascote, título, três sugestões (só
   preenchem) e campo arredondado, centralizados com um único halo. Com conversa, só a pergunta e a
   resposta atuais, e o campo fixo na base. Mascote: acenando nas boas-vindas e na resposta, pensativo no

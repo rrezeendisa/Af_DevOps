@@ -334,7 +334,8 @@ identidade. Sem o canal, o contexto verificado no servidor impede a troca silenc
    a tela.
 8. Identificadores de rota passam por `lerIdPositivo` (`src/lib/identificador.ts`): só inteiros
    positivos seguros em JavaScript. Query strings de navegação (como `?colaborador=`) são validadas e
-   usadas só na interface, nunca repassadas ao cliente HTTP.
+   usadas só na interface, nunca repassadas ao cliente HTTP. O mesmo vale para `?categoria=`, que
+   filtra o catálogo no navegador.
 
 **Implementação por feature** (esquemas Zod conferidos com os DTOs Java):
 
