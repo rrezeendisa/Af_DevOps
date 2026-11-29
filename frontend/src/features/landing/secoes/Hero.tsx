@@ -39,7 +39,7 @@ export function Hero() {
         <figure className="relative mt-6 mb-12 -ml-5 aspect-square w-[calc(100%+2.5rem)] sm:mx-auto sm:mt-0 sm:mb-4 sm:w-full sm:max-w-[38rem] lg:col-span-5 lg:mb-0 lg:-ml-14 lg:w-[calc(100%+5.5rem)] lg:max-w-none">
           <EsculturaHero />
           <SeloFlutuante vidro icone={ChartNoAxesCombined} titulo="Nível estimado" detalhe="Intermediário" ilustrativo flutuar className="absolute -top-9 left-3 sm:-top-4 sm:left-0 lg:-top-8 xl:-top-4" />
-          <SeloFlutuante vidro icone={FileText} tom="lima" titulo="Fonte consultada" detalhe="Documento do acervo" ilustrativo className="absolute right-3 -bottom-10 sm:right-0 sm:-bottom-4 lg:right-8 lg:-bottom-8" />
+          <SeloFlutuante vidro icone={FileText} tom="lima" titulo="Curso sugerido" detalhe="Com justificativa" ilustrativo className="absolute right-3 -bottom-10 sm:right-0 sm:-bottom-4 lg:right-8 lg:-bottom-8" />
           <figcaption className="sr-only">Composição ilustrativa, sem dados reais de pessoas.</figcaption>
         </figure>
       </div>

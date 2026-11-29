@@ -64,7 +64,10 @@ data, 01/12/2026.
 - "No backend, separamos os módulos por assunto: colaborador, curso, identidade, consentimento, treinamento,
   IA e segurança."
 - Mostrar rápido: como administrador, colaboradores, cursos e treinamentos; como colaborador, classificação,
-  recomendações com fontes e Orientador.
+  recomendações e Orientador.
+- Mostrar as fontes: aba **Network** do navegador (`F12`) → chamada `recomendacoes` → **Response**, com
+  `fontes` e `cursoId`. Não abrir a aba **Headers**. "A tela mostra o que é útil ao colaborador; a API mantém
+  as referências dos documentos."
 - "A classificação usa uma árvore de decisão treinada com dados sintéticos."
 - "A recomendação busca em 12 documentos fictícios, por similaridade de texto. Nenhum modelo de linguagem
   escreve essa resposta."

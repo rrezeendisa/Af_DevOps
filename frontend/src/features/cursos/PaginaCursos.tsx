@@ -1,6 +1,6 @@
 import { BookOpen, Plus, SearchX } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { BarraFiltros } from '@/components/feedback/BarraFiltros'
 import { ErroConsulta } from '@/components/feedback/ErroConsulta'
 import { EstadoCarregando } from '@/components/feedback/EstadoCarregando'
@@ -34,7 +34,8 @@ export default function PaginaCursos() {
   const ehAdmin = estado.status === 'autenticado' && estado.tipoConta === 'ADMIN'
   const consulta = useCursos()
   const [busca, setBusca] = useState('')
-  const [categoria, setCategoria] = useState('')
+  // A categoria fica no endereço: os atalhos do início chegam filtrados e recarregar mantém o filtro.
+  const [parametros, setParametros] = useSearchParams()
   const [nivel, setNivel] = useState('')
   // Atalhos do painel abrem o cadastro direto; nada é enviado por isso.
   const location = useLocation()
@@ -42,13 +43,17 @@ export default function PaginaCursos() {
   // O pedido vale uma vez: recarregar ou voltar pelo histórico não reabre o cadastro.
   const navegar = useNavigate()
   useEffect(() => {
-    if (location.state !== null) void navegar(location.pathname, { replace: true, state: null })
-  }, [location.pathname, location.state, navegar])
+    if (location.state !== null) void navegar({ pathname: location.pathname, search: location.search }, { replace: true, state: null })
+  }, [location.pathname, location.search, location.state, navegar])
   const [cadastrado, setCadastrado] = useState<string | null>(null)
 
   const cursos = useMemo(() => consulta.data ?? [], [consulta.data])
   const categorias = useMemo(() => valoresDistintos(cursos.map((curso) => curso.categoria)), [cursos])
+  // Só vale uma categoria que exista nos dados; qualquer outro valor equivale a "Todas".
+  const pedida = normalizarBusca(parametros.get('categoria') ?? '')
+  const categoria = categorias.find((valor) => normalizarBusca(valor) === pedida) ?? ''
   const visiveis = useMemo(() => filtrar(cursos, busca, categoria, nivel), [cursos, busca, categoria, nivel])
+  const setCategoria = (valor: string) => setParametros(valor ? { categoria: valor } : {}, { replace: true })
   const filtrando = busca !== '' || categoria !== '' || nivel !== ''
 
   const limparFiltros = () => {

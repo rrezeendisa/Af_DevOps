@@ -1,5 +1,6 @@
 import { ArrowRight, ShieldCheck, ShieldOff } from 'lucide-react'
 import { Link } from 'react-router'
+import escudoPrivacidade from '@/assets/fotos/escudo-privacidade.webp'
 import { MascoteEvolia } from '@/components/marca/MascoteEvolia'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -37,9 +38,7 @@ export function PainelColaborador() {
         </section>
 
         <section aria-label="Sua privacidade" className={`${CARTAO} fundo-neon`}>
-          <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-3xl bg-lavagem-lilas text-brand-detail sm:size-24">
-            <ShieldCheck className="size-8 sm:size-12" strokeWidth={1.5} />
-          </span>
+          <img src={escudoPrivacidade} alt="" width={320} height={320} className="size-16 shrink-0 object-contain sm:size-28" />
           <div className="grid justify-items-start gap-2">
             <h2 className="text-xl font-semibold sm:text-2xl">Sua privacidade</h2>
             <p className="text-sm text-muted-foreground">Você controla a autorização de uso da IA.</p>

@@ -1,7 +1,10 @@
-import { FileText, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
+import { Link } from 'react-router'
 import { BadgeStatus } from '@/components/feedback/BadgeStatus'
 import { MascoteEvolia } from '@/components/marca/MascoteEvolia'
+import { useCursos } from '@/features/cursos/api'
 import type { Orientacao } from './api'
+import { comNivelPorExtenso, cursoDoCatalogo, TITULOS_DO_ACERVO } from './cursosSugeridos'
 
 /** Pergunta do colaborador, alinhada à direita. */
 export function Pergunta({ texto }: { texto: string }) {
@@ -16,7 +19,39 @@ export function Pergunta({ texto }: { texto: string }) {
 }
 
 const TITULO = 'font-sans text-sm font-semibold'
-const CHIP = 'rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs'
+
+/**
+ * Nomes dos cursos citados, a partir dos códigos documentais da resposta. Código desconhecido é
+ * omitido; sem nenhum nome, a seção não aparece (a orientação principal já os cita).
+ */
+function CursosSugeridos({ codigos }: { codigos: readonly string[] }) {
+  const catalogo = useCursos()
+  const titulos = [...new Set(codigos.flatMap((codigo) => TITULOS_DO_ACERVO[codigo] ?? []))]
+  if (titulos.length === 0) return null
+
+  return (
+    <section aria-labelledby="titulo-cursos" className="grid gap-2">
+      <h2 id="titulo-cursos" className={TITULO}>
+        Cursos recomendados
+      </h2>
+      <ul className="grid gap-2">
+        {titulos.map((titulo) => {
+          const curso = cursoDoCatalogo(titulo, catalogo.data ?? [])
+          return (
+            <li key={titulo} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-sm">
+              <span className="font-medium">{titulo}</span>
+              {curso && (
+                <Link to={`/cursos/${curso.id}`} aria-label={`Ver detalhes do curso: ${titulo}`} className="rounded-sm font-medium text-brand-detail underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+                  Ver detalhes do curso
+                </Link>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
 
 /** Resposta da IA. Tudo é texto: o React escapa o conteúdo e nada é interpretado como HTML. */
 export function Resposta({ resposta }: { resposta: Orientacao }) {
@@ -28,7 +63,7 @@ export function Resposta({ resposta }: { resposta: Orientacao }) {
           <h2 id="titulo-orientacao" className="sr-only">
             Orientação
           </h2>
-          <p className="text-base leading-relaxed whitespace-pre-line">{resposta.orientacao}</p>
+          <p className="text-base leading-relaxed whitespace-pre-line">{comNivelPorExtenso(resposta.orientacao)}</p>
         </div>
 
         <section aria-labelledby="titulo-proximos" className="grid gap-2.5">
@@ -57,37 +92,7 @@ export function Resposta({ resposta }: { resposta: Orientacao }) {
           )}
         </section>
 
-        <section aria-label="Cursos citados" className="grid gap-2">
-          <h2 className={TITULO}>Cursos citados</h2>
-          {resposta.cursosRecomendados.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum curso citado nesta orientação.</p>
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {resposta.cursosRecomendados.map((codigo, indice) => (
-                <li key={`${codigo}-${indice}`} className={CHIP}>
-                  <code className="font-mono">{codigo}</code>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-xs text-muted-foreground">Códigos do acervo de documentos da IA, não do catálogo.</p>
-        </section>
-
-        <section aria-label="Fontes consultadas" className="grid gap-2">
-          <h2 className={TITULO}>Fontes consultadas</h2>
-          {resposta.fontes.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma fonte informada.</p>
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {resposta.fontes.map((fonte, indice) => (
-                <li key={`${fonte}-${indice}`} className={`${CHIP} flex items-center gap-1.5 break-all`}>
-                  <FileText aria-hidden="true" className="size-3.5 shrink-0 text-brand-detail" />
-                  <span>{fonte}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <CursosSugeridos codigos={resposta.cursosRecomendados} />
       </div>
     </section>
   )

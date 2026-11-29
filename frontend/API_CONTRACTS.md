@@ -224,7 +224,10 @@ type NivelCompetencia = 'INICIANTE' | 'INTERMEDIARIO' | 'AVANCADO'; // ≠ Nivel
 - `pergunta` tem de 1 a 1000 *code points*. Valide com `[...texto].length`, não com `texto.length`.
 - `cursoId` e `cursosRecomendados[]` são **códigos documentais** do ai-service (por exemplo `CURSO-001`).
   Eles **não** correspondem ao `id` numérico de `/api/cursos` e não podem virar link para o catálogo.
-- `fontes` são nomes de arquivos do catálogo documental do ai-service. Exiba como texto, não como link.
+- `fontes` são nomes de arquivos do catálogo documental do ai-service. A interface **não** exibe `fontes`
+  nem os códigos; eles ficam na resposta da API. Para mostrar nomes na orientação, o frontend traduz
+  `cursosRecomendados` pela tabela de `features/ia/cursosSugeridos.ts`, conferida com o acervo por teste.
+- Um curso do acervo só é ligado a `/cursos/{id}` quando o título é igual e único no catálogo.
 - `recomendacoes` e `fontes` podem vir vazias. Nesse caso, mostre o estado vazio com uma mensagem honesta.
 - `proximosPassos` é **opcional**. Quando vem, tem de 1 a 3 frases curtas geradas por modelo local
   (podem variar entre chamadas). **A ausência é resposta válida** (geração desabilitada, Ollama
@@ -334,7 +337,8 @@ identidade. Sem o canal, o contexto verificado no servidor impede a troca silenc
    a tela.
 8. Identificadores de rota passam por `lerIdPositivo` (`src/lib/identificador.ts`): só inteiros
    positivos seguros em JavaScript. Query strings de navegação (como `?colaborador=`) são validadas e
-   usadas só na interface, nunca repassadas ao cliente HTTP.
+   usadas só na interface, nunca repassadas ao cliente HTTP. O mesmo vale para `?categoria=`, que
+   filtra o catálogo no navegador.
 
 **Implementação por feature** (esquemas Zod conferidos com os DTOs Java):
 
@@ -346,7 +350,7 @@ identidade. Sem o canal, o contexto verificado no servidor impede a troca silenc
 | Treinamentos | `src/features/treinamentos/api.ts` | `lerSolicitacao(oes)`, `useTreinamentos`, `useTreinamento`, `useSolicitarTreinamento` | `versaoModelo` e `mensagem` podem ser `null`. *Polling* de 5 s só com `PENDENTE` e aba visível. A lista é invalidada também em erro (503 já registra `FALHOU`) |
 | Painel | `src/features/painel/PainelAdmin.tsx` | Reaproveita as três listas | Mostra só os totais (`length`) e a distribuição por status |
 | Consentimento | `src/features/consentimento/api.ts` e `acesso.ts` | `lerConsentimento`, `useConsentimento`, `useDecidirConsentimento`, `useAcessoIa` | O PUT envia exatamente `{ autorizado }`. Nada é concedido sem clique |
-| IA | `src/features/ia/api.ts` | `lerClassificacao`, `lerRecomendacoes`, `lerOrientacao`, `classificar`, `recomendar`, `orientar` | Corpos exatos de `IaEntrada`. `cursoId`, `cursosRecomendados` e `fontes` continuam texto. `proximosPassos` é opcional (1 a 3) |
+| IA | `src/features/ia/api.ts` | `lerClassificacao`, `lerRecomendacoes`, `lerOrientacao`, `classificar`, `recomendar`, `orientar` | Corpos exatos de `IaEntrada`. `cursoId`, `cursosRecomendados` e `fontes` continuam texto e não aparecem na tela. `proximosPassos` é opcional (1 a 3) |
 | Jornada | `src/features/ia/JornadaProvider.tsx` | `useJornada` | Notas e resultados de IA só em memória, com `key` igual à geração da sessão |
 | Painel do colaborador | `src/features/painel/PainelColaborador.tsx` | `useAcessoIa`, `useJornada` | Mostra a classificação da sessão enquanto o consentimento estiver confirmado |
 
@@ -374,7 +378,7 @@ identidade. Sem o canal, o contexto verificado no servidor impede a troca silenc
    - Prazo de 90 s (`TEMPOS_LIMITE_MS.orientacao`).
    - “Cancelar espera” aborta só no cliente.
    - A ausência de `proximosPassos` é resposta válida.
-8. **Texto puro.** Respostas, códigos e fontes são renderizados como texto. Não há `dangerouslySetInnerHTML`.
+8. **Texto puro.** O conteúdo das respostas é renderizado como texto. Não há `dangerouslySetInnerHTML`.
 
 Datas: `z.iso.datetime({ offset: true })`, porque o backend grava `Instant` com microssegundos.
 

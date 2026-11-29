@@ -21,6 +21,7 @@ projeto. Termos de uso: OpenAI. Os PNG originais ficam fora do repositório, na 
 | `fotos/mascote-comemorando.webp` | 560×644 | 73,0 kB | `mascote-tablet.png` (nome do arquivo recebido; mostra o robô comemorando), 1355×1160 | Uso responsável da IA |
 | `fotos/experiencia-estudo.webp` | 1586×992, opaca | 178,1 kB | `Estação de Aprendizado Criativo Pastel.png` | Experiência de aprendizagem, quadro maior |
 | `fotos/capa-seguranca.webp` | 1280×720, opaca | 83,7 kB | `Segurança Digital no Escritório Moderno.png`, 1672×941 | Experiência de aprendizagem, cartão de segurança |
+| `fotos/escudo-privacidade.webp` | 320×320, com transparência | 18,4 kB | `Escudo de vidro roxo com checkmark.png`, 1254×1254 (franja do recorte removida) | Cartão “Sua privacidade” do início |
 | `fotos/area-tecnologia.webp` | 1536×1024, opaca | 154,9 kB | `imagem-container-tecnologia.png` | Cartão Tecnologia |
 | `fotos/area-comunicacao.webp` | 1672×941, opaca | 114,4 kB | `imagem-container-comunicacao.png` | Cartão Comunicação |
 | `fotos/area-logica.webp` | 1672×941, opaca | 111,2 kB | `imagem-container-raciocinio.png` | Cartão Raciocínio lógico |

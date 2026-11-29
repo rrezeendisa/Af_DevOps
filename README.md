@@ -235,7 +235,7 @@ documentos institucionais e agentes de IA. A equipe é **pequena** e quer evitar
 | Necessidade do cenário | Resposta da Evolia |
 | --- | --- |
 | Avaliar competências | Três notas informadas pelo colaborador e um modelo de classificação que estima o nível |
-| Recomendar cursos | Recuperação em acervo documental, com justificativa e fonte |
+| Recomendar cursos | Recuperação em acervo documental, com justificativa na tela e fontes na resposta da API |
 | Integrar IA ao negócio | IA em processo separado (Python), acessada pelo backend por portas bem definidas |
 | Controlar o acesso aos dados | Sessão no servidor, papéis, consentimento explícito e redes internas |
 | Equipe reduzida | Um backend modular, um Compose e um único ponto de entrada |
@@ -252,8 +252,10 @@ Atendemos apenas em parte o acompanhamento da evolução, porque não guardamos 
   carrega os 18 cursos de demonstração em Tecnologia, Comunicação e Raciocínio lógico.
 - **Avaliação de competências:** lógica, comunicação e tecnologia, de 1 a 5, sem resposta pré-marcada.
 - **Classificação por ML:** nível Iniciante, Intermediário ou Avançado.
-- **Recomendações documentais:** cursos do acervo da IA, com justificativa e fontes.
-- **Orientador Evolia:** pergunta e resposta, cursos citados, fontes e próximos passos quando disponíveis.
+- **Recomendações:** cursos do acervo da IA, com justificativa e, quando há curso de mesmo título no
+  catálogo, a capa dele e o acesso aos detalhes.
+- **Orientador Evolia:** pergunta e resposta, nomes dos cursos recomendados e próximos passos quando
+  disponíveis.
 - **Consentimento:** autorização e revogação explícitas do uso de IA.
 - **Treinamento assíncrono:** o administrador solicita e acompanha `PENDENTE`, `CONCLUIDO` ou `FALHOU`.
 
@@ -281,7 +283,7 @@ Capturas da aplicação real. Dados fictícios.
   </tr>
   <tr>
     <td><img src="docs/imagens/competencias.webp" alt="Avaliação de competências e nível estimado"><br><sub>Competências e nível estimado</sub></td>
-    <td><img src="docs/imagens/recomendacoes.webp" alt="Recomendações com fontes"><br><sub>Recomendações e fontes</sub></td>
+    <td><img src="docs/imagens/recomendacoes.webp" alt="Recomendações com justificativa"><br><sub>Recomendações e justificativas</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/imagens/orientador.webp" alt="Orientador com próximos passos gerados por IA" width="70%"><br><sub>Orientador, com próximos passos gerados pelo Ollama</sub></td>
@@ -678,6 +680,25 @@ Há busca nos documentos, mas a resposta é **determinística**: nenhum modelo d
 partir deles.
 Os identificadores `CURSO-001` a `CURSO-012` são do acervo e **não** são os IDs do catálogo no PostgreSQL.
 
+#### O que aparece na tela e o que fica na API
+
+A tela mostra só o que é útil ao colaborador: nome do curso, justificativa e capa. Os códigos documentais e
+os arquivos consultados continuam nas respostas de `POST /api/ia/recomendacoes` (`cursoId`, `fontes`) e
+`POST /api/ia/orientacoes` (`cursosRecomendados`, `fontes`).
+
+Ligamos um curso do acervo ao catálogo **somente quando o título é igual** (sem considerar maiúsculas e
+acentos). Hoje isso vale para 6 dos 12 documentos; os demais aparecem sem o botão de detalhes. Os níveis
+podem diferir entre o acervo e o catálogo.
+
+**Para demonstrar as fontes** (evidência do RF03):
+
+1. No navegador, aperte `F12` (no Mac, `Option+Command+I`) e abra a aba **Network** (Rede).
+2. Gere as recomendações ou envie uma pergunta ao Orientador.
+3. Clique na chamada `recomendacoes` ou `orientacoes` e abra a aba **Response** (Resposta).
+4. Mostre `fontes` e os códigos. Não mostre a aba **Headers**, que contém os cookies da sessão.
+
+Também é possível chamar a API pelos [exemplos do backend](backend/README.md#integração-com-o-serviço-de-ia).
+
 ### 10.3 Agente de orientação
 
 - **Responsabilidade:** montar uma orientação a partir da classificação e das recomendações
@@ -787,6 +808,12 @@ catálogo e de imagens (59 de 59), além de typecheck, lint e build.
 
 A suíte do frontend já apresentou falhas intermitentes com a máquina carregada
 ([pendências](frontend/PENDENCIAS.md)).
+
+**Frontend após o refinamento das recomendações e da orientação (28/11/2026):** 598 de 598 testes
+aprovados (Vitest, 33 arquivos), na versão registrada pelo commit
+`feat: melhora experiência de recomendações e orientação por IA`, sobre `cecf47f` (filtro por área).
+Typecheck, lint e build também passaram. As demais suítes não foram repetidas; a tabela acima fica como
+registro da versão anterior.
 
 ### 12.3 Integração contínua
 

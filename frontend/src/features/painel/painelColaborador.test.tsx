@@ -9,6 +9,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const AREAS_NO_CATALOGO = [
+  '/cursos?categoria=Comunica%C3%A7%C3%A3o',
+  '/cursos?categoria=Racioc%C3%ADnio+l%C3%B3gico',
+  '/cursos?categoria=Tecnologia',
+]
+
 const AUTORIZADO = { autorizado: true, decididoEm: '2026-11-27T18:00:00.123456Z' }
 
 async function classificarEAbrirPainel(usuario: ReturnType<typeof renderizarAutenticado>['usuario']) {
@@ -90,7 +96,7 @@ describe('painel do colaborador', () => {
     renderizarAutenticado('COLABORADOR_INDIVIDUAL', '/inicio', { 'GET /api/me/consentimento': () => json(AUTORIZADO) })
     await screen.findByRole('region', { name: 'Sua privacidade' })
     const destinos = new Set(within(screen.getByRole('main')).getAllByRole('link').map((l) => l.getAttribute('href')))
-    expect([...destinos].sort()).toEqual(['/competencias', '/consentimento', '/cursos', '/orientacao'])
+    expect([...destinos].sort()).toEqual(['/competencias', '/consentimento', ...AREAS_NO_CATALOGO, '/orientacao'])
   })
 
   it('a conta de demonstração continua restrita ao início e ao catálogo', async () => {
@@ -100,7 +106,7 @@ describe('painel do colaborador', () => {
       expect(screen.queryByRole('region', { name: nome })).toBeNull()
     }
     const destinos = new Set(within(screen.getByRole('main')).getAllByRole('link').map((l) => l.getAttribute('href')))
-    expect([...destinos]).toEqual(['/cursos'])
+    expect([...destinos].sort()).toEqual(['/cursos', ...AREAS_NO_CATALOGO])
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })
