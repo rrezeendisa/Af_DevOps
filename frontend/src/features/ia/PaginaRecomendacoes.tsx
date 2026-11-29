@@ -1,33 +1,60 @@
 import { ChartNoAxesColumn, GraduationCap, RefreshCw, SearchX } from 'lucide-react'
 import { Link } from 'react-router'
 import { Foto } from '@/components/arte/Foto'
-import type { NomeFoto } from '@/components/arte/fotos'
-import { temaDaCategoria, type TemaVisual } from '@/components/arte/temas'
 import { EstadoCarregando } from '@/components/feedback/EstadoCarregando'
 import { EstadoVazio } from '@/components/feedback/EstadoVazio'
 import { MensagemErro } from '@/components/feedback/MensagemErro'
 import { CabecalhoPagina } from '@/components/layout/CabecalhoPagina'
 import { Button } from '@/components/ui/button'
 import { ExigeConsentimento } from '@/features/consentimento/ExigeConsentimento'
-import { COMPETENCIAS, ROTULO_NIVEL_COMPETENCIA } from './api'
+import { useCursos } from '@/features/cursos/api'
+import { COMPETENCIAS, ROTULO_NIVEL_COMPETENCIA, type Recomendacoes as Resultado } from './api'
 import { useJornada } from './contextoJornada'
-import { ListaFontes } from './ListaFontes'
+import { capaSugerida, cursoDoCatalogo } from './cursosSugeridos'
 
-/** Foto só ilustrativa, escolhida por palavras do nome. Não é categoria informada pela API. */
-const FOTOS: Record<TemaVisual, NomeFoto> = {
-  tecnologia: 'area-tecnologia',
-  seguranca: 'capa-seguranca',
-  comunicacao: 'area-comunicacao',
-  logica: 'area-logica',
-  generico: 'experiencia-estudo',
-}
-/** Enquadramento para o rosto ou o assunto não sair da miniatura. */
-const ENQUADRE: Record<TemaVisual, string> = {
-  tecnologia: 'object-[42%_20%]',
-  seguranca: 'object-[70%_30%]',
-  comunicacao: 'object-[76%_20%]',
-  logica: 'object-[74%_15%]',
-  generico: 'object-[30%_20%]',
+/** Cartões com nome e justificativa. Os códigos e as fontes continuam na resposta da API, fora da tela. */
+function ListaRecomendada({ itens }: { itens: Resultado['recomendacoes'] }) {
+  // Sem catálogo (carregando ou com falha), os cartões aparecem sem capa própria e sem link.
+  const catalogo = useCursos()
+  const sugeridos = itens.map((item) => ({ ...item, curso: cursoDoCatalogo(item.nome, catalogo.data ?? []) }))
+
+  return (
+    <>
+      <p className="text-sm text-muted-foreground">
+        Recomendações geradas com base na sua avaliação e nos materiais de aprendizagem da Evolia.
+      </p>
+      <ul className="grid gap-4" aria-label="Cursos recomendados">
+        {sugeridos.map(({ cursoId, nome, justificativa, curso }, indice) => {
+          const capa = capaSugerida(nome, curso)
+          return (
+            <li key={`${cursoId}-${indice}`}>
+              <article className="grid overflow-hidden rounded-3xl border border-border bg-surface shadow-baixa sm:grid-cols-[13rem_minmax(0,1fr)]">
+                <div className="relative aspect-[16/9] bg-lavagem-lilas sm:aspect-auto sm:min-h-44">
+                  <div className="absolute inset-0">
+                    <Foto nome={capa.foto} alt="" largura={640} altura={480} fallback={null} className={capa.enquadre} />
+                  </div>
+                </div>
+                <div className="grid content-center gap-2.5 p-5 sm:px-6">
+                  <h2 className="text-xl leading-snug font-semibold">{nome}</h2>
+                  <p className="text-sm whitespace-pre-line text-muted-foreground">{justificativa}</p>
+                  {curso && (
+                    <Button asChild variant="secondary" className="justify-self-start rounded-xl">
+                      <Link to={`/cursos/${curso.id}`} aria-label={`Ver detalhes do curso: ${nome}`}>
+                        Ver detalhes do curso
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              </article>
+            </li>
+          )
+        })}
+      </ul>
+      {catalogo.isSuccess && sugeridos.some(({ curso }) => !curso) && (
+        <p className="text-xs text-muted-foreground">Cursos sem o botão de detalhes ainda não estão no catálogo.</p>
+      )}
+    </>
+  )
 }
 
 function Recomendacoes() {
@@ -75,38 +102,14 @@ function Recomendacoes() {
       {falha.recomendacoes && <MensagemErro titulo="Não foi possível gerar as recomendações">{falha.recomendacoes}</MensagemErro>}
 
       {pendente.recomendacoes ? (
-        <EstadoCarregando texto="Buscando cursos nos documentos…" />
+        <EstadoCarregando texto="Buscando cursos para você…" />
       ) : recomendacoes ? (
         <div className="grid gap-4" aria-live="polite">
           {recomendacoes.recomendacoes.length === 0 ? (
-            <EstadoVazio icone={SearchX} titulo="Nenhum curso compatível" descricao="Não foram encontrados cursos compatíveis nos documentos disponíveis." />
+            <EstadoVazio icone={SearchX} titulo="Nenhum curso compatível" descricao="Não encontramos cursos compatíveis com a sua avaliação." />
           ) : (
-            <ul className="grid gap-4" aria-label="Cursos recomendados">
-              {recomendacoes.recomendacoes.map((curso, indice) => (
-                <li key={`${curso.cursoId}-${indice}`}>
-                  <article className="grid overflow-hidden rounded-3xl border border-border bg-surface shadow-baixa sm:grid-cols-[13rem_minmax(0,1fr)]">
-                    <div className="relative aspect-[16/9] bg-lavagem-lilas sm:aspect-auto sm:min-h-44">
-                      <div className="absolute inset-0">
-                        <Foto nome={FOTOS[temaDaCategoria(curso.nome)]} alt="" largura={640} altura={480} fallback={null} className={ENQUADRE[temaDaCategoria(curso.nome)]} />
-                      </div>
-                    </div>
-                    <div className="grid content-center gap-2.5 p-5 sm:px-6">
-                      <h2 className="text-xl leading-snug font-semibold">{curso.nome}</h2>
-                      <p className="text-sm whitespace-pre-line text-muted-foreground">{curso.justificativa}</p>
-                      <p className="justify-self-start rounded-lg border border-border px-2.5 py-1 text-xs text-muted-foreground">
-                        Código no acervo: <code className="font-mono text-foreground">{curso.cursoId}</code>
-                      </p>
-                    </div>
-                  </article>
-                </li>
-              ))}
-            </ul>
+            <ListaRecomendada itens={recomendacoes.recomendacoes} />
           )}
-          <ListaFontes fontes={recomendacoes.fontes} />
-          <p className="text-xs text-muted-foreground">
-            As recomendações vêm do acervo de documentos da IA e podem não corresponder a cursos do catálogo da plataforma. As
-            fontes valem para o conjunto: a IA não informa qual delas sustenta cada curso. As imagens são ilustrativas.
-          </p>
         </div>
       ) : null}
     </div>

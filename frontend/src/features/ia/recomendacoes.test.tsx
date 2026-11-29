@@ -61,7 +61,7 @@ describe('recomendações', () => {
     expect(posts(fetchMock, '/api/ia/recomendacoes')).toBe(0)
   })
 
-  it('reutiliza notas e nível da sessão, sem disparo automático, e mostra cursos, códigos e fontes', async () => {
+  it('reutiliza notas e nível da sessão, sem disparo automático, e mostra cursos sem códigos nem fontes', async () => {
     const { usuario, fetchMock } = abrir({ 'POST /api/ia/recomendacoes': () => json(RECOMENDACOES) }, '/competencias', true)
     await avaliarEIr(usuario)
 
@@ -73,11 +73,10 @@ describe('recomendações', () => {
     const cursos = within(lista).getAllByRole('article')
     expect(cursos).toHaveLength(2)
     expect(cursos[0]).toHaveTextContent('Fundamentos de lógica')
-    expect(cursos[0]).toHaveTextContent('Código no acervo: CURSO-001')
     expect(cursos[0]).toHaveTextContent('Indicado para fortalecer a base lógica.')
     expect(within(lista).queryAllByRole('link')).toHaveLength(0)
-    const fontes = screen.getByRole('region', { name: 'Fontes consultadas' })
-    expect(within(fontes).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['curso-001.md', 'curso-007.md'])
+    expect(screen.getByRole('main').textContent).not.toMatch(/CURSO-|\.md|Fontes/)
+    expect(screen.getByText(/Recomendações geradas com base na sua avaliação/)).toBeInTheDocument()
     expect(corpoEnviado(fetchMock, 'POST /api/ia/recomendacoes')).toEqual({ logica: 2, comunicacao: 4, tecnologia: 3, nivel: 'INTERMEDIARIO' })
     expect(posts(fetchMock, '/api/ia/recomendacoes')).toBe(1)
   })
@@ -91,15 +90,14 @@ describe('recomendações', () => {
     expect(within(cartao).queryByRole('link')).toBeNull()
   })
 
-  it('lista vazia e sem fontes têm estados próprios', async () => {
+  it('lista vazia tem estado próprio', async () => {
     const { usuario } = abrir({ 'POST /api/ia/recomendacoes': () => json({ recomendacoes: [], fontes: [] }) })
     await avaliarEIr(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Gerar recomendações' }))
     expect(await screen.findByText('Nenhum curso compatível')).toBeInTheDocument()
-    expect(screen.getByText('Nenhuma fonte informada.')).toBeInTheDocument()
   })
 
-  it('renderiza justificativas e fontes como texto puro', async () => {
+  it('renderiza nomes e justificativas como texto puro', async () => {
     const html = '<b>negrito</b><img src="x" onerror="alert(1)">'
     const { usuario, container } = abrir({
       'POST /api/ia/recomendacoes': () =>
@@ -119,6 +117,17 @@ describe('recomendações', () => {
     }
   })
 
+  it('liga ao catálogo só o curso de título idêntico, com a capa dele', async () => {
+    const catalogo = [{ id: 42, nome: 'Fundamentos de Lógica', descricao: 'x', cargaHoraria: 8, categoria: 'Raciocínio lógico', nivel: 'BASICO', criadoEm: '2026-11-27T12:00:00Z' }]
+    const { usuario } = abrir({ 'POST /api/ia/recomendacoes': () => json(RECOMENDACOES), 'GET /api/cursos': () => json(catalogo) })
+    await avaliarEIr(usuario)
+    await usuario.click(screen.getByRole('button', { name: 'Gerar recomendações' }))
+    const link = await screen.findByRole('link', { name: 'Ver detalhes do curso: Fundamentos de lógica' })
+    expect(link).toHaveAttribute('href', '/cursos/42')
+    expect(within(screen.getByRole('list', { name: 'Cursos recomendados' })).getAllByRole('link')).toHaveLength(1)
+    expect(screen.getByText(/ainda não estão no catálogo/)).toBeInTheDocument()
+  })
+
   it('alterar uma nota descarta classificação e recomendações', async () => {
     const { usuario } = abrir({ 'POST /api/ia/recomendacoes': () => json(RECOMENDACOES) })
     await avaliarEIr(usuario)
@@ -136,7 +145,7 @@ describe('recomendações', () => {
     const { usuario } = abrir({ 'POST /api/ia/recomendacoes': () => atrasada.promessa })
     await avaliarEIr(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Gerar recomendações' }))
-    await screen.findByText('Buscando cursos nos documentos…')
+    await screen.findByText('Buscando cursos para você…')
 
     // Nova classificação com as mesmas notas: o nível pode mudar, então a recomendação antiga não vale.
     await usuario.click(screen.getByRole('link', { name: 'Alterar avaliação' }))

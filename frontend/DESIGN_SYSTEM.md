@@ -197,7 +197,7 @@ Use valores numéricos tabulares (`font-variant-numeric: tabular-nums`) em tabel
   - **Bloqueio por consentimento:** cartão com ícone em ladrilho lilás e o link “Revisar consentimento”.
     O aviso de descarte deixa claro que o servidor pode ter processado solicitações já enviadas.
   - **Recomendações e orientação:**
-    - Códigos do acervo em `<code>` e fontes como lista de texto.
+    - Nomes e justificativas, sem códigos documentais nem arquivos.
     - Os próximos passos ficam num bloco lilás (grafite no escuro) com o selo rosa “Gerado por IA”, só quando existem.
     - O processamento mostra “pode levar até 90 segundos” e o botão “Cancelar espera”.
 - **Painel do colaborador:** “Sua privacidade” (estado real do servidor) e “Sua classificação” (apenas
@@ -228,8 +228,9 @@ Use valores numéricos tabulares (`font-variant-numeric: tabular-nums`) em tabel
   - Vazio: ilustração mínima ou ícone, frase honesta e ação possível
   - Erro: mensagem pelo `codigo` (ver API_CONTRACTS.md) e “Tentar novamente” quando fizer sentido
   - Sucesso: *toast* curto com `role="status"`
-- **IA:** respostas em bloco de leitura, com rótulo “Gerado por IA” nos `proximosPassos`, fontes listadas
-  como texto e aviso quando os próximos passos não estiverem disponíveis (sem tratar como erro).
+- **IA:** respostas em bloco de leitura, com rótulo “Gerado por IA” nos `proximosPassos`, cursos pelo
+  nome (sem códigos nem arquivos) e aviso quando os próximos passos não estiverem disponíveis (sem tratar
+  como erro).
 - **Gráficos** (só com dados reais; não usamos biblioteca de gráficos): cores lilás, rosa e lima, com rótulos
   diretos e uma tabela ou texto alternativo equivalente.
 - **Ícones:** Lucide, 16–20 px, traço 1,75–2, com `aria-hidden` quando acompanhados de texto e `aria-label` quando sozinhos.
@@ -338,8 +339,8 @@ Em `forced-colors`, o gradiente é removido. As fichas `.vidro` têm opacidade d
 - **Competências:** um só cartão com três linhas (ícone em lima, rosa ou lilás) e cinco rádios; ações
   embaixo, à direita. Resultado em superfície branca (`.fundo-resultado`), com notas, radar decorativo e
   mascote comemorando. “Limpar” descarta notas e resultados.
-- **Recomendações:** cartões horizontais, um por linha. Foto ilustrativa escolhida por palavras do nome;
-  sem categoria, nível, carga horária ou fonte por curso, que a API não informa.
+- **Recomendações:** cartões horizontais, um por linha, com nome e justificativa. Com curso de título
+  igual no catálogo: capa dele e “Ver detalhes do curso”; sem ele: foto temática, sem link.
 - **Catálogo e detalhe:** cartões com capa ilustrativa, categoria, nome, nível e carga. Em
   `features/cursos/capas.ts`, os cursos de demonstração têm capa definida pelo nome; os demais usam a foto
   do tema (nome ou categoria) e, sem correspondência, a foto de estudo.

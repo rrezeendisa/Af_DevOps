@@ -52,7 +52,8 @@ describe('Início', () => {
   it.each(['ADMIN', 'COLABORADOR_INDIVIDUAL', 'COLABORADOR_DEMONSTRACAO'] as const)('%s só recebe links para rotas permitidas', (tipo) => {
     renderizar(tipo)
     for (const link of screen.getAllByRole('link')) {
-      expect(podeAcessar(link.getAttribute('href')!, tipo)).toBe(true)
+      // A permissão é por caminho; a consulta (`?categoria=`) só filtra a tela.
+      expect(podeAcessar(link.getAttribute('href')!.split('?')[0]!, tipo)).toBe(true)
     }
   })
 

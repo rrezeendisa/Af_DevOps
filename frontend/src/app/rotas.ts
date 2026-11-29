@@ -93,7 +93,7 @@ export const ROTAS: readonly Rota[] = [
     icone: Sparkles,
     permitir: INDIVIDUAL,
     situacao: 'disponivel',
-    descricao: 'Cursos recomendados para o seu nível, com justificativas e fontes.',
+    descricao: 'Cursos recomendados para o seu nível, com justificativas.',
     tom: 'lima',
   },
   {

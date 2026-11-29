@@ -21,6 +21,7 @@ const ORIENTACAO = {
   cursosRecomendados: ['CURSO-001', 'CURSO-007'],
   fontes: ['curso-001.md'],
 }
+const ORIENTACAO_NA_TELA = ORIENTACAO.orientacao.replace('INTERMEDIARIO', 'Intermediário')
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -82,7 +83,7 @@ describe('orientação com IA', () => {
     expect(posts(fetchMock)).toBe(0)
   })
 
-  it('envia pergunta aparada e notas aninhadas, e mostra orientação, cursos, fontes e próximos passos', async () => {
+  it('envia pergunta aparada e notas aninhadas, e mostra orientação, próximos passos e nomes dos cursos, sem códigos nem fontes', async () => {
     const { usuario, fetchMock } = abrir({
       'POST /api/ia/orientacoes': () => json({ ...ORIENTACAO, proximosPassos: ['Revise a lógica.', 'Pratique comunicação.'] }),
     })
@@ -90,7 +91,7 @@ describe('orientação com IA', () => {
     await usuario.type(campo, '  Por onde começo?  ')
     await usuario.click(screen.getByRole('button', { name: 'Pedir orientação' }))
 
-    expect(await screen.findByText(ORIENTACAO.orientacao)).toBeInTheDocument()
+    expect(await screen.findByText(ORIENTACAO_NA_TELA)).toBeInTheDocument()
     expect(corpoEnviado(fetchMock, 'POST /api/ia/orientacoes')).toEqual({
       pergunta: 'Por onde começo?',
       competencias: { logica: 2, comunicacao: 4, tecnologia: 3 },
@@ -98,10 +99,13 @@ describe('orientação com IA', () => {
     const proximos = screen.getByRole('region', { name: 'Próximos passos sugeridos' })
     expect(within(proximos).getByText('Gerado por IA')).toBeInTheDocument()
     expect(within(proximos).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Revise a lógica.', 'Pratique comunicação.'])
-    const cursos = screen.getByRole('region', { name: 'Cursos citados' })
-    expect(within(cursos).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['CURSO-001', 'CURSO-007'])
+    const cursos = screen.getByRole('region', { name: 'Cursos recomendados' })
+    expect(within(cursos).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Introdução à lógica de programação',
+      'Fundamentos de tecnologia para o trabalho',
+    ])
     expect(within(cursos).queryAllByRole('link')).toHaveLength(0)
-    expect(within(screen.getByRole('region', { name: 'Fontes consultadas' })).getByText('curso-001.md')).toBeInTheDocument()
+    expect(screen.getByRole('main').textContent).not.toMatch(/CURSO-|\.md|Fontes|INTERMEDIARIO/)
     expect(posts(fetchMock)).toBe(1)
   })
 
@@ -167,7 +171,7 @@ describe('orientação com IA', () => {
     await act(async () => {
       resposta.resolver(json(ORIENTACAO))
     })
-    expect(screen.queryByText(ORIENTACAO.orientacao)).toBeNull()
+    expect(screen.queryByText(ORIENTACAO_NA_TELA)).toBeNull()
   })
 
   it('erro do serviço mostra mensagem e não repete o POST', async () => {
@@ -224,7 +228,7 @@ describe('revogação e sessão', () => {
     await act(async () => {
       orientacao.resolver(json(ORIENTACAO))
     })
-    expect(screen.queryByText(ORIENTACAO.orientacao)).toBeNull()
+    expect(screen.queryByText(ORIENTACAO_NA_TELA)).toBeNull()
     expect(posts(fetchMock)).toBe(1)
   })
 
@@ -258,7 +262,7 @@ describe('revogação e sessão', () => {
 
     await usuario.click(within(screen.getByRole('complementary')).getByRole('link', { name: 'Orientador Evolia' }))
     expect(await screen.findByText('Autorização necessária')).toBeInTheDocument()
-    expect(screen.queryByText(ORIENTACAO.orientacao)).toBeNull()
+    expect(screen.queryByText(ORIENTACAO_NA_TELA)).toBeNull()
 
     // A jornada foi apagada: mesmo autorizando de novo, não há notas nem resultados restaurados.
     await usuario.click(within(screen.getByRole('complementary')).getByRole('link', { name: 'Minhas competências' }))
@@ -297,11 +301,11 @@ describe('revogação e sessão', () => {
     const campo = await prepararOrientacao(usuario)
     await usuario.type(campo, 'Pergunta')
     await usuario.click(screen.getByRole('button', { name: 'Pedir orientação' }))
-    expect(await screen.findByText(ORIENTACAO.orientacao)).toBeInTheDocument()
+    expect(await screen.findByText(ORIENTACAO_NA_TELA)).toBeInTheDocument()
 
     rerender(arvore(valor(2)))
 
-    expect(screen.queryByText(ORIENTACAO.orientacao)).toBeNull()
+    expect(screen.queryByText(ORIENTACAO_NA_TELA)).toBeNull()
     expect(await screen.findByText('Faça a avaliação primeiro')).toBeInTheDocument()
   })
 
@@ -375,7 +379,7 @@ describe('revogação e sessão', () => {
     await usuario.type(campo, 'Primeira linha{Shift>}{Enter}{/Shift}segunda')
     expect(posts(fetchMock)).toBe(0)
     await usuario.keyboard('{Enter}')
-    expect(await screen.findByText(ORIENTACAO.orientacao)).toBeInTheDocument()
+    expect(await screen.findByText(ORIENTACAO_NA_TELA)).toBeInTheDocument()
     expect(posts(fetchMock)).toBe(1)
     expect(campo).toHaveValue('')
     expect(screen.queryByRole('heading', { name: 'Como posso ajudar você?' })).toBeNull()
@@ -413,7 +417,7 @@ describe('revogação e sessão', () => {
     await act(async () => {
       resposta.resolver(json(ORIENTACAO))
     })
-    expect(await screen.findByText(ORIENTACAO.orientacao)).toBeInTheDocument()
+    expect(await screen.findByText(ORIENTACAO_NA_TELA)).toBeInTheDocument()
     expect(campo).toHaveValue('Rascunho da próxima')
     expect(screen.getByText('Resposta do orientador recebida.')).toHaveAttribute('role', 'status')
   })
@@ -432,7 +436,7 @@ describe('revogação e sessão', () => {
     const campo = await prepararOrientacao(usuario)
     await usuario.type(campo, 'Pergunta privada')
     await usuario.click(screen.getByRole('button', { name: 'Pedir orientação' }))
-    await screen.findByText(ORIENTACAO.orientacao)
+    await screen.findByText(ORIENTACAO_NA_TELA)
     expect(gravacoes).not.toHaveBeenCalled()
     expect(sessionStorage.length).toBe(0)
   })

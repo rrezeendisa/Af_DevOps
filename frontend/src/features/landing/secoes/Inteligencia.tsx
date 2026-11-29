@@ -1,4 +1,4 @@
-import { FileText, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { PetalasVivas } from '@/components/arte/PetalasVivas'
 import { MascoteEvolia } from '@/components/marca/MascoteEvolia'
 import { Revelar } from '@/components/motion/Revelar'
@@ -19,7 +19,7 @@ function Demonstracao() {
         Como posso desenvolver minhas competências em tecnologia?
       </p>
       <p className="max-w-[92%] rounded-3xl rounded-bl-md bg-surface-2 px-4 py-3 text-sm">
-        A classificação estimada pelo modelo é INTERMEDIARIO. Os documentos consultados recomendam: Segurança da
+        A classificação estimada pelo modelo é Intermediário. Os documentos consultados recomendam: Segurança da
         informação no cotidiano.
       </p>
       <div className="grid gap-2">
@@ -36,10 +36,6 @@ function Demonstracao() {
           ))}
         </ol>
       </div>
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <FileText aria-hidden="true" className="size-3.5" />
-        Fonte: documento do acervo
-      </p>
     </figure>
   )
 }

@@ -89,7 +89,7 @@ Os cinco fluxos foram repetidos na Etapa 14.1 pela interface, com autenticação
 
 Redação do enunciado: “Recomendar cursos utilizando informações recuperadas de documentos institucionais por RAG.”
 
-- **Implementado:** o [serviço de recomendação](../ai-service/app/recommendation_service.py) recupera documentos Markdown por TF-IDF e similaridade de cosseno ([base documental](../ai-service/app/knowledge_base.py)), filtra por nível e competência, retorna até três cursos com justificativa montada a partir do texto recuperado e informa a fonte de cada um.
+- **Implementado:** o [serviço de recomendação](../ai-service/app/recommendation_service.py) recupera documentos Markdown por TF-IDF e similaridade de cosseno ([base documental](../ai-service/app/knowledge_base.py)), filtra por nível e competência, retorna até três cursos com justificativa montada a partir do texto recuperado e informa os arquivos usados. Desde 28/11/2026 a interface não exibe códigos nem arquivos: eles continuam na resposta da API ([como demonstrar](../README.md#o-que-aparece-na-tela-e-o-que-fica-na-api)).
 - **Atendimento:** atendido com ressalva. Os documentos (nove na época das evidências, doze na versão atual) são fictícios porque o cenário é um estudo de caso; eles fazem o papel do acervo institucional, e isso por si só não reduz o atendimento.
 - **Ressalva:** a etapa de geração é determinística. Nenhum modelo de linguagem redige a resposta a partir dos trechos recuperados; o Ollama recebe apenas o nível. Quem exigir RAG com geração por LLM pode considerar o atendimento parcial.
 - **Outros limites:** a seleção depende muito dos metadados (nível e competência), e a base documental é independente do catálogo de cursos cadastrado no Java.
