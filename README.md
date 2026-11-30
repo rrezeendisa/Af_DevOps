@@ -41,11 +41,11 @@ Os registros acadêmicos (RA) constam na versão privada de identificação, for
 2. [Visão geral da solução](#2-visão-geral-da-solução)
 3. [Requisitos funcionais](#3-requisitos-funcionais)
 4. [Requisitos não funcionais](#4-requisitos-não-funcionais)
-5. [Item A — Organização arquitetural no código](#5-item-a--organização-arquitetural-no-código) · 6 pontos
-6. [Item B — Arquitetura em C4](#6-item-b--arquitetura-em-c4) · 1 ponto
-7. [Item C — Comunicação arquitetural](#7-item-c--comunicação-arquitetural) · 2 pontos
-8. [Item D — Requisitos arquiteturalmente significativos](#8-item-d--requisitos-arquiteturalmente-significativos) · 0,5 ponto
-9. [Item E — Registro da decisão arquitetural](#9-item-e--registro-da-decisão-arquitetural) · 0,5 ponto
+5. [Item A — Organização arquitetural no código](#5-item-a--organização-arquitetural-no-código)
+6. [Item B — Arquitetura em C4](#6-item-b--arquitetura-em-c4) 
+7. [Item C — Comunicação arquitetural](#7-item-c--comunicação-arquitetural) 
+8. [Item D — Requisitos arquiteturalmente significativos](#8-item-d--requisitos-arquiteturalmente-significativos) 
+9. [Item E — Registro da decisão arquitetural](#9-item-e--registro-da-decisão-arquitetural) 
 10. [Inteligência artificial](#10-inteligência-artificial)
 11. [Segurança e privacidade](#11-segurança-e-privacidade)
 12. [Desempenho e qualidade](#12-desempenho-e-qualidade)
